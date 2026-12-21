@@ -287,7 +287,8 @@ onBeforeUnmount(() => {
     <footer class="bg-[#151815] text-[#899184]">
       <div class="mx-auto flex max-w-[1440px] flex-col gap-5 border-t border-[#343934] px-6 py-8 text-[10px] font-600 tracking-[0.14em] md:flex-row md:items-center md:justify-between md:px-12">
         <span>© {{ year }} NULL.HK — ALL POSSIBILITIES OPEN.</span>
-        <div class="flex items-center gap-6">
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="text-[#aeb5aa] no-underline transition-colors hover:text-white">粤ICP备2026001077号</a>
           <span>BUILT WITH VUE 3 + UNOCSS</span>
           <a href="#" class="text-[#d9ff63] no-underline hover:underline">TOP ↑</a>
         </div>
