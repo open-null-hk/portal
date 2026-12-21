@@ -1,0 +1,144 @@
+:root {
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #8aaf16;
+  outline-offset: 4px;
+}
+
+section[id] {
+  scroll-margin-top: 76px;
+}
+
+::selection {
+  color: #151815;
+  background: #d9ff63;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-12px) rotate(2deg); }
+}
+
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+.hero-enter {
+  opacity: 0;
+  animation: hero-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+.hero-delay-1 { animation-delay: 0.1s; }
+.hero-delay-2 { animation-delay: 0.2s; }
+.hero-delay-3 { animation-delay: 0.3s; }
+
+.marquee {
+  animation: marquee 28s linear infinite;
+}
+
+.menu-enter-active,
+.menu-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  transform-origin: top;
+}
+
+.menu-enter-from,
+.menu-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.project-list-enter-active,
+.project-list-leave-active,
+.project-list-move {
+  transition: all 0.3s ease;
+}
+
+.project-list-enter-from,
+.project-list-leave-to {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.project-list-leave-active {
+  position: absolute;
+}
+
+.note-enter-active,
+.note-leave-active {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.note-enter-from,
+.note-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.dialog-enter-active,
+.dialog-leave-active {
+  transition: opacity 0.25s ease;
+}
+
+.dialog-enter-active > section,
+.dialog-leave-active > section {
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.dialog-enter-from,
+.dialog-leave-to,
+.dialog-enter-from > section,
+.dialog-leave-to > section {
+  opacity: 0;
+}
+
+.dialog-enter-from > section,
+.dialog-leave-to > section {
+  transform: translateY(18px) scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .hero-enter { opacity: 1; }
+}
