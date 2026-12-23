@@ -21,7 +21,7 @@ npm run preview
 
 `npm run build` 会先获取 `open-null-hk` 的公开仓库和年度贡献数据，并生成静态内容。公开仓库使用 GitHub REST API，年度贡献使用 GitHub GraphQL API。获取失败时使用已有缓存；没有缓存时构建对应的空状态或不可用状态。
 
-年度贡献查询需要 `CONTRIBUTIONS_TOKEN`。令牌只保存在 GitHub Actions 构建环境中，不会写入网站产物。开发环境可使用已有缓存，无需持续请求 GraphQL。
+年度贡献查询在 GitHub Actions 中直接使用内置 `GITHUB_TOKEN`，无需额外配置 Secret。本地刷新可设置 `CONTRIBUTIONS_TOKEN` 或 `GITHUB_TOKEN`，也可以直接使用已有缓存。令牌只存在于构建环境中，不会写入网站产物。
 
 ## 部署与数据更新
 
