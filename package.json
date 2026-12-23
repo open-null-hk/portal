@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "data:github": "node scripts/fetch-repositories.mjs",
+    "prebuild": "npm run data:github",
     "build": "vite build",
     "preview": "vite preview"
   },

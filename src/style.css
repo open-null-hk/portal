@@ -83,33 +83,6 @@ section[id] {
   transform: translateY(-8px);
 }
 
-.project-list-enter-active,
-.project-list-leave-active,
-.project-list-move {
-  transition: all 0.3s ease;
-}
-
-.project-list-enter-from,
-.project-list-leave-to {
-  opacity: 0;
-  transform: translateY(12px);
-}
-
-.project-list-leave-active {
-  position: absolute;
-}
-
-.note-enter-active,
-.note-leave-active {
-  transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
-.note-enter-from,
-.note-leave-to {
-  opacity: 0;
-  transform: translateY(-8px);
-}
-
 .dialog-enter-active,
 .dialog-leave-active {
   transition: opacity 0.25s ease;
