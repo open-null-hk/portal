@@ -19,7 +19,9 @@ npm run build
 npm run preview
 ```
 
-`npm run build` 会先获取 `open-null-hk` 的公开仓库并生成静态数据。获取失败时使用已有缓存；没有缓存时构建空状态页面。
+`npm run build` 会先获取 `open-null-hk` 的公开仓库和年度贡献数据，并生成静态内容。公开仓库使用 GitHub REST API，年度贡献使用 GitHub GraphQL API。获取失败时使用已有缓存；没有缓存时构建对应的空状态或不可用状态。
+
+年度贡献查询需要 `CONTRIBUTIONS_TOKEN`。令牌只保存在 GitHub Actions 构建环境中，不会写入网站产物。开发环境可使用已有缓存，无需持续请求 GraphQL。
 
 ## 部署与数据更新
 

@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "data:github": "node scripts/fetch-repositories.mjs",
-    "prebuild": "npm run data:github",
+    "data:contributions": "node scripts/fetch-contributions.mjs",
+    "prebuild": "npm run data:github && npm run data:contributions",
     "build": "vite build",
     "preview": "vite preview"
   },

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import repositoryData from './generated/repositories.json'
+import contributionData from './generated/contributions.json'
 
 const year = new Date().getFullYear()
 const repositories = repositoryData.repositories
@@ -12,6 +13,7 @@ const showArchived = ref(false)
 const selectedRepository = ref(null)
 const menuOpen = ref(false)
 const closeButton = ref(null)
+const activeContributionDay = ref(null)
 let repositoryTrigger
 
 const principles = [
@@ -19,6 +21,25 @@ const principles = [
   { title: '注重细节', english: 'CRAFT WITH CARE', description: '认真对待每一次提交，让清晰、可靠与体验成为作品的一部分。' },
   { title: '长期主义', english: 'THINK LONG TERM', description: '让项目在时间中持续演进，也让每一步创造都有迹可循。' },
 ]
+
+const contributionsAvailable = contributionData.status === 'ok' && contributionData.weeks.length > 0
+const weekdayLabels = ['日', '一', '二', '三', '四', '五', '六']
+const contributionLevelColors = {
+  NONE: '#292e29',
+  FIRST_QUARTILE: '#3d541c',
+  SECOND_QUARTILE: '#6f9127',
+  THIRD_QUARTILE: '#a9d63f',
+  FOURTH_QUARTILE: '#d9ff63',
+}
+const contributionMonths = (() => {
+  let previousMonth = -1
+  return contributionData.weeks.map((week) => {
+    const month = new Date(`${week.firstDay}T00:00:00Z`).getUTCMonth()
+    const label = month !== previousMonth ? `${month + 1}月` : ''
+    previousMonth = month
+    return { label, key: week.firstDay }
+  })
+})()
 
 const languagePalette = {
   Vue: '#d4b8ff',
@@ -141,6 +162,21 @@ function selectTopic(topic) {
   activeLanguage.value = '全部'
   activeTopic.value = topic
   nextTick(() => document.getElementById('all-projects')?.scrollIntoView({ behavior: 'smooth' }))
+}
+
+function contributionDayLabel(day) {
+  const date = new Intl.DateTimeFormat('zh-CN', {
+    year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
+  }).format(new Date(`${day.date}T00:00:00Z`))
+  return `${date} · ${day.count} 次贡献`
+}
+
+function contributionDayStyle(day) {
+  return { backgroundColor: contributionLevelColors[day.level] || contributionLevelColors.NONE }
+}
+
+function selectContributionDay(day) {
+  activeContributionDay.value = day
 }
 
 function onKeydown(event) {
@@ -281,7 +317,7 @@ onBeforeUnmount(() => {
             <div class="flex h-full flex-col justify-between gap-12">
               <div class="flex items-center justify-between text-[10px] font-750 tracking-[0.18em] text-[#9fa79b]"><span>DATA SOURCE / GITHUB REST API</span><span class="h-2 w-2 rounded-full bg-[#d9ff63]"></span></div>
               <div><h3 class="m-0 text-3xl font-700 leading-tight tracking-[-0.045em] md:text-4xl">真实数据，<br />每日同步。</h3><p class="mb-0 mt-5 max-w-[480px] text-sm leading-7 text-[#aeb5aa]">项目列表在构建时通过 GitHub REST API 生成。无需访问者请求 API，也不会在网页中暴露访问令牌。</p></div>
-              <div class="grid grid-cols-3 gap-4 border-t border-[#343934] pt-6"><div><p class="m-0 text-xl font-700">{{ repositories.length }}</p><p class="mb-0 mt-1 text-[8px] tracking-[0.12em] text-[#899184]">公开项目</p></div><div><p class="m-0 text-xl font-700">{{ totalStars }}</p><p class="mb-0 mt-1 text-[8px] tracking-[0.12em] text-[#899184]">累计 STARS</p></div><div><p class="m-0 text-xl font-700">{{ formatDate(repositoryData.fetchedAt) }}</p><p class="mb-0 mt-1 text-[8px] tracking-[0.12em] text-[#899184]">最近同步</p></div></div>
+              <div class="grid grid-cols-3 gap-4 border-t border-[#343934] pt-6"><div><p class="m-0 text-xl font-700">{{ repositories.length }}</p><p class="mb-0 mt-1 text-[8px] tracking-[0.12em] text-[#899184]">公开项目</p></div><div><p class="m-0 text-xl font-700">{{ totalStars }}</p><p class="mb-0 mt-1 text-[8px] tracking-[0.12em] text-[#899184]">累计 STARS</p></div><div><p class="m-0 text-sm font-700 md:text-xl">{{ formatDate(repositoryData.fetchedAt) }}</p><p class="mb-0 mt-1 text-[8px] tracking-[0.12em] text-[#899184]">最近同步</p></div></div>
               <a :href="repositoryData.source" target="_blank" rel="noopener noreferrer" class="w-fit text-[10px] font-700 tracking-[0.14em] text-[#d9ff63] no-underline hover:underline">查看公开数据源 ↗</a>
             </div>
           </aside>
@@ -321,10 +357,49 @@ onBeforeUnmount(() => {
 
       <section id="activity" class="border-y border-[#151815]/10 bg-[#ebece5]">
         <div class="mx-auto max-w-[1440px] px-6 py-20 md:px-12 md:py-28">
+          <div class="mb-12">
+            <p class="mb-6 text-[10px] font-750 tracking-[0.24em] text-[#6e7568]">02 / ACTIVITY & CONTRIBUTIONS</p>
+            <h2 class="m-0 text-5xl font-720 leading-[1.08] tracking-[-0.06em] md:text-6xl">持续发生<span class="text-[#8aaf16]">.</span></h2>
+          </div>
+
+          <section v-if="contributionsAvailable" class="mb-16 rounded-3xl bg-[#151815] p-7 text-white md:p-10" aria-label="过去一年 GitHub 贡献">
+            <div class="grid items-center gap-10 lg:grid-cols-[.3fr_.7fr]">
+              <div>
+                <p class="m-0 text-[10px] font-750 tracking-[0.18em] text-[#9fa79b]">ANNUAL CONTRIBUTIONS</p>
+                <p class="mb-0 mt-6 text-7xl font-780 leading-none tracking-[-0.07em] text-[#d9ff63]">{{ contributionData.totalContributions }}</p>
+                <p class="mb-0 mt-4 text-sm font-650">contributions in the last year</p>
+                <p class="mb-0 mt-2 text-xs text-[#aeb5aa]">过去一年贡献</p>
+                <p class="mb-0 mt-6 text-[10px] leading-5 text-[#899184]">{{ formatDate(contributionData.startedAt) }} — {{ formatDate(contributionData.endedAt) }}<br />同步于 {{ formatDate(contributionData.fetchedAt) }}</p>
+                <a href="https://github.com/open-null-hk" target="_blank" rel="noopener noreferrer" class="mt-6 inline-block text-[10px] font-700 tracking-[0.14em] text-[#d9ff63] no-underline hover:underline">查看 GitHub 主页 ↗</a>
+              </div>
+
+              <div class="min-w-0">
+                <div class="overflow-x-auto pb-3">
+                  <div class="min-w-[710px]">
+                    <div class="ml-[25px] flex gap-[3px] text-[9px] text-[#899184]"><span v-for="month in contributionMonths" :key="month.key" class="w-[10px] shrink-0 whitespace-nowrap">{{ month.label }}</span></div>
+                    <div class="mt-2 flex">
+                      <div class="mr-[9px] grid w-4 grid-rows-7 gap-[3px] text-[8px] text-[#899184]"><span v-for="(label, index) in weekdayLabels" :key="label" class="h-[10px] leading-[10px]">{{ [1, 3, 5].includes(index) ? label : '' }}</span></div>
+                      <div class="flex gap-[3px]">
+                        <div v-for="week in contributionData.weeks" :key="week.firstDay" class="grid grid-rows-7 gap-[3px]">
+                          <button v-for="day in week.days" :key="day.date" type="button" class="h-[10px] w-[10px] cursor-pointer rounded-[2px] border-0 p-0 transition-transform hover:scale-125 focus:relative focus:z-10" :style="contributionDayStyle(day)" :title="contributionDayLabel(day)" :aria-label="contributionDayLabel(day)" @click="selectContributionDay(day)" @focus="selectContributionDay(day)"></button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-4 text-[10px] text-[#9fa79b]">
+                  <p class="m-0 min-h-4">{{ activeContributionDay ? contributionDayLabel(activeContributionDay) : '选择日期查看贡献详情' }}</p>
+                  <div class="flex items-center gap-1.5"><span class="mr-1">Less</span><span v-for="color in Object.values(contributionLevelColors)" :key="color" class="h-[10px] w-[10px] rounded-[2px]" :style="{ backgroundColor: color }"></span><span class="ml-1">More</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+          <div v-else class="mb-16 rounded-3xl bg-[#151815] px-8 py-12 text-white"><p class="m-0 text-xl font-650">贡献数据暂不可用</p><p class="mb-0 mt-3 text-sm text-[#aeb5aa]">仓库项目与最近更新不受影响。</p></div>
+
           <div class="grid gap-16 lg:grid-cols-2 lg:gap-24">
             <div>
-              <p class="mb-6 text-[10px] font-750 tracking-[0.24em] text-[#6e7568]">02 / RECENT ACTIVITY</p>
-              <h2 class="m-0 text-5xl font-720 leading-[1.08] tracking-[-0.06em] md:text-6xl">最近更新<span class="text-[#8aaf16]">.</span></h2>
+              <p class="mb-4 text-[10px] font-750 tracking-[0.2em] text-[#6e7568]">REPOSITORY UPDATES</p>
+              <h3 class="m-0 text-4xl font-700 tracking-[-0.05em]">最近更新<span class="text-[#8aaf16]">.</span></h3>
               <p class="mb-0 mt-6 max-w-[420px] text-sm leading-7 text-[#687063]">按仓库最近推送时间排列，呈现公开项目真实的活跃轨迹。</p>
               <div class="mt-10 border-t border-[#151815]/20">
                 <button v-for="repository in recentRepositories" :key="repository.name" type="button" class="group flex w-full cursor-pointer items-center justify-between gap-4 border-0 border-b border-[#151815]/20 bg-transparent px-0 py-6 text-left text-inherit" @click="openRepository(repository, $event)">
@@ -334,7 +409,7 @@ onBeforeUnmount(() => {
               </div>
             </div>
 
-            <div class="lg:pt-24">
+            <div>
               <div class="rounded-3xl bg-white p-7 md:p-9">
                 <p class="m-0 text-[10px] font-750 tracking-[0.18em] text-[#737b6e]">LANGUAGES</p>
                 <h3 class="m-0 mt-3 text-2xl font-700 tracking-[-0.04em]">技术分布</h3>
